@@ -97,7 +97,7 @@ The tools you see follow what the token may do: a token without *Account data* d
 - **Local effects:** the plugin runs no shell commands, starts no background processes, reads no files outside its own folder, stores no credentials, and sends no telemetry. (With the optional account sign-in, the OAuth token is stored by Hermes, not by this package.)
 - **Remote toolset:** the MCP tools are served by the remote server at runtime and are therefore **not** covered by the pinned commit of this package. The package pins only the configuration and the skill.
 - **Data:** see the [privacy policy](https://babelii.diofis.net/en/privacy-policy) and [terms](https://babelii.diofis.net/en/terms-of-service).
-- **Support:** post-sale questions go through Babelii's separate support MCP (`https://babelii.diofis.net/mcp/support/`) or the [contact page](https://babelii.diofis.net/contact).
+- **Support:** the agent can open and follow a support ticket from this same connection (`contact_support`, `ticket_status`; no second connector). Help articles and order lookup by tracking link are on Babelii's separate support MCP (`https://babelii.diofis.net/mcp/support/`); people can also use the [contact page](https://babelii.diofis.net/contact).
 
 ## Legal
 

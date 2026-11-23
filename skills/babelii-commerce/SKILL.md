@@ -50,6 +50,8 @@ Tools marked **account only** exist only on the signed-in endpoint and are not r
 | `account_notifications` | **account only** (needs login and the account permission): own notifications. Read only |
 | `ask_abel` | ask Abel, the separate product adviser, if this tool is available to you |
 | `search_knowledge` | **account only** (login required): official explanation of how Babelii works; not a source of prices. Without login, use the guide at https://babelii.diofis.net/en/ai or the customer service address below |
+| `contact_support` | opens a ticket for Babelii staff when a problem is not settled by the other tools or the buyer asks for a person; give the order number if there is one and hand over the reference exactly as returned (without an account the access code goes with it, shown once) |
+| `ticket_status` | status and staff replies of a ticket opened with contact_support; an account needs only the reference, without an account the access code is needed too |
 <!-- tools-table:end -->
 
 `product_ref` = `catalogue:<group>:<code>`.
@@ -122,6 +124,7 @@ The result's `policy` block says what holds for this identity; tell the buyer th
 - Agent limits are returned by `discover_babelii` (`agent_limits`) and by every `prepare_purchase` (`policy`).
 - Server errors are written for buyers: relay them as they are.
 - Do not claim delivery before the order says so; `payment_status:paid` is not fulfilment.
-- Support (after-sales, separate endpoint, no transaction authority): `https://babelii.diofis.net/mcp/support/`.
+- Problem with an order, or the buyer asks for a person: open a ticket from this connection with `contact_support` (name required; contact and order number optional). Hand over the `reference` AND the `access_code` exactly as returned (the code is shown once), do not repeat the same ticket (tickets are limited per caller), and read staff replies with `ticket_status` (reference plus access code). You cannot refund, cancel or change an order, so promise none of those.
+- Help articles and order lookup by tracking link (after-sales, separate endpoint, no transaction authority): `https://babelii.diofis.net/mcp/support/`.
 - Privacy policy: `https://babelii.diofis.net/en/privacy-policy`; terms: `https://babelii.diofis.net/en/terms-of-service`.
 - Do not use the web form `/guest/orders` (Turnstile-protected, a human path).
