@@ -26,7 +26,7 @@ Guide on the Babelii site: [babelii.diofis.net/en/ai/hermes](https://babelii.dio
 
 ## With a Babelii account
 
-The account endpoint is the same tools behind a sign-in, so it is the **same server key** (`babelii-diofis`) with a different address: nothing else changes, and there is only one Babelii server in your Hermes. Signed in, orders are paid from the account balance at the account's own price (no payment link unless the buyer asks for one), within the limits the customer sets on the consent page, and the account tools appear.
+The account endpoint is the same tools behind a sign-in, so it is the **same server key** (`babelii-diofis`) with a different address: nothing else changes, and there is only one Babelii server in your Hermes. Signed in, orders use the account's own price and are paid from the balance first (a payment link is used when the balance does not cover the price, or when the buyer asks for one), within the limits the customer sets on the consent page, and the account tools appear.
 
 ```
 hermes mcp add babelii-diofis --url https://babelii.diofis.net/mcp/account/ --auth oauth
@@ -42,7 +42,7 @@ mcp_servers:
     trust: untrusted
 ```
 
-- **Pay from the balance, or another way.** Balance is the default and needs no extra question. If the buyer says they want to pay another way (a QRIS or payment link), the agent passes `pay_with=gateway`; that order waits for payment and is not fulfilled until the link is paid. If the balance does not cover the price, the summary says so before asking for consent and offers the link.
+- **Pay from the balance, or another way.** The balance pays first and the summary shown before confirmation says how this order will be paid, so one confirmation is enough: when the balance does not cover the price it announces a payment link instead. If the buyer says they want to pay another way (a QRIS or payment link), the agent passes `pay_with=gateway`. A link order waits for payment and is not fulfilled until the link is paid.
 - **Account tools** (read only): `account_overview`, `account_balance_history`, `account_topups`, `account_schedules`, `account_schedule_runs` and `account_notifications`. They are listed only when the sign-in granted account access (`account:read`, shown on the consent page, or the *Account data* choice on a personal token); connections made before that scope existed need to sign in again to get them. `purchase_history` and `search_knowledge` are also available on the account endpoint.
 ### On a server without a browser (VPS, home lab)
 
@@ -83,6 +83,7 @@ mcp_servers:
 The tools you see follow what the token may do: a token without *Account data* does not list the `account_*` tools. Revoke it any time from the same page.
 
 - **Top up the balance.** With the account endpoint the agent can also top up the balance: `execute_topup` creates a payment link for the amount the buyer approved (minimum Rp10,000, at most Rp1,000,000 per request, up to 3 unpaid at a time). Nothing is debited, and the balance grows only after the link is paid. It needs the right to order, and `confirmed=true` after the buyer approved the amount. Babelii does not notify the agent when the link is paid (nothing can call a Hermes that has no public address), so ask the agent to check (`account_topups`), or accept its offer to run a read-only scheduled check that stops on `paid`, `expired` or `cancelled`.
+- **Your customers.** If your account keeps a list of customers (the owners of the numbers you sell to), the agent can find or count them (`account_customers`, phone numbers masked) and record an order for the one you name. Looking needs the *Account data* permission; picking one for an order also needs the right to order.
 - **Recurring purchases.** Babelii runs scheduled purchases itself (price recalculated at every run, an optional price cap, automatic stop after repeated failures). The customer creates them in their account at `/scheduled-purchases/create`; the agent can read them (`account_schedules`, `account_schedule_runs`) but does not create them, and does not imitate them with Hermes's scheduler.
 - Ordering and reading the account are separate grants: the consent page also sets the per-order, per-day and per-hour limits, and the customer can revoke the connection at any time from the AI agent tokens page of their account.
 
@@ -92,8 +93,8 @@ The tools you see follow what the token may do: a token without *Account data* d
 
 ## Disclosure (what a user should know)
 
-- **Network:** every tool call, on either endpoint, goes to `babelii.diofis.net`, and nowhere else (the OAuth sign-in is also served from there). Destination phone numbers or account identifiers and the buyer name you provide are sent there to place the order. The payment link returned to the buyer opens in the buyer's own browser; the plugin never contacts a payment provider.
-- **Money movement:** `prepare_purchase` creates no order; `execute_purchase` places a real order. Without sign-in it becomes payable through a link; with a signed-in account it is paid from the balance by default, or becomes payable through a link when the buyer asks for that. Prices come from the live catalogue. Agent orders are limited (currently Rp25,000 per order and 3 per hour per identity; `discover_babelii` returns the current limits).
+- **Network:** every tool call, on either endpoint, goes to `babelii.diofis.net`, and nowhere else (the OAuth sign-in is also served from there). Destination phone numbers or account identifiers and the buyer name you provide are sent there to place the order. With an account connection, customer names and masked phone numbers from your own account can be returned to your agent. The payment link returned to the buyer opens in the buyer's own browser; the plugin never contacts a payment provider.
+- **Money movement:** `prepare_purchase` creates no order; `execute_purchase` places a real order. Without sign-in it becomes payable through a link; with a signed-in account it is paid from the balance when the balance covers it, and otherwise (or when the buyer asks) becomes payable through a link; the summary shown before confirmation says which. Prices come from the live catalogue. Agent orders are limited (currently Rp25,000 per order and 3 per hour per identity; `discover_babelii` returns the current limits).
 - **Local effects:** the plugin runs no shell commands, starts no background processes, reads no files outside its own folder, stores no credentials, and sends no telemetry. (With the optional account sign-in, the OAuth token is stored by Hermes, not by this package.)
 - **Remote toolset:** the MCP tools are served by the remote server at runtime and are therefore **not** covered by the pinned commit of this package. The package pins only the configuration and the skill.
 - **Data:** see the [privacy policy](https://babelii.diofis.net/en/privacy-policy) and [terms](https://babelii.diofis.net/en/terms-of-service).

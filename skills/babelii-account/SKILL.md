@@ -1,6 +1,6 @@
 ---
 name: babelii-account
-description: "Use when the Babelii server is connected to a signed-in customer account (the /mcp/account/ endpoint): paying from the account balance, paying by link on request, and reading the account's balance, history, top-ups, schedules and notifications."
+description: "Use when the Babelii server is connected to a signed-in customer account (the /mcp/account/ endpoint): paying from the account balance or by link, recording an order for one of the account's customers, and reading the account's balance, history, top-ups, schedules and notifications."
 ---
 
 # Babelii with a signed-in account (Hermes Agent)
@@ -20,14 +20,28 @@ Look at the tools you were given, not at what you expect:
 
 ## Paying
 
-- The default is the account's own source of funds (balance, or the partner wallet): no payment link and no extra question. `prepare_purchase` returns it as `payment.default`.
-- Show it in the summary. If `payment.default.sufficient` is `false`, the balance does not cover the price: say so BEFORE asking for consent and offer the payment link, or to top up the balance with `execute_topup` (see below).
-- If the customer says they want to pay another way (a QRIS or payment link), pass `pay_with=gateway` and a `channel` from `payment.options` to `execute_purchase`.
-  Offer only what `payment.options` lists (it can include cash and coin when the account may use them); never pick one for the customer.
-- A link order is NOT paid yet: it comes back with `payment_url` and the status `pending_payment`. Hand over the link, say the order is waiting for payment, and do not call it
-  done or fulfilled until `purchase_status` says so.
+The service decides how an order is paid (balance first), and `prepare_purchase` shows it as `payment.default` BEFORE the customer confirms.
+
+- When `payment.default.summary` is present, say that one sentence in your summary (it says either that the balance pays, or that a payment link will be created), ask ONE confirmation, then call `execute_purchase` WITHOUT `pay_with`: it debits the balance or creates the link exactly as shown.
+- When `payment.default.fallback_summary` is present and the customer agrees to it up front (for example: use my balance, and if it is short make a QRIS), pass `gateway_fallback=true`. Never set `gateway_fallback` on your own.
+- A result with `state=payment_choice_required` means NO order was created and nothing was debited. Tell the customer its message in plain words, ask again, and only after a yes call `execute_purchase` with the `pay_with` it names.
+- Without `payment.default.summary` the default is the account's own source of funds (balance, or the partner wallet). If `payment.default.sufficient` is `false`, say so BEFORE asking for consent and offer the payment link, or to top up the balance with `execute_topup` (see below).
+- If the customer says they want to pay another way (a QRIS or payment link, cash, coins), pass `pay_with` (and a `channel` from `payment.options` for `gateway`) to `execute_purchase`.
+  Offer only what `payment.options` lists; never pick one for the customer.
+- A link, cash or coin order is NOT paid yet: it waits for payment. Hand over `payment_url` when there is one, say the order is waiting for payment, and do not call it done or fulfilled until `purchase_status` says so.
 - A balance order is paid the moment it is created; fulfilment can still take a while or fail, so report what `purchase_status` returns.
 - The customer set per-order, per-day and per-hour limits when they signed in. A refusal for a limit is final: relay it, do not split an order to get around it.
+
+## Customers (owners of destination numbers)
+
+A customer is the owner of the destination number; the buyer is the account placing the order. Accounts that sell to others keep a list of their customers.
+
+- `account_customers` is listed when the connection may read the account, view-only connections included. Use it to list, search or count them: `query` takes a name, the last 4 phone digits or one full number; `total` counts all matches; up to 10 rows come back, latest first.
+- Use it when the buyer says who an order is for, or asks about their customers. Without such a request, order as usual and omit `customer_id`.
+- To record an order for a customer, pass the `id` as `customer_id` to `prepare_purchase`, and name that customer (`selected_customer`) in the summary before asking for consent. The destination is still whatever the buyer gives.
+- Never invent or guess an id. If several customers match, ask the buyer which one.
+- Picking a customer needs the right to order. A view-only connection can look but not pick: tell the buyer they can change what this connection may do in their Babelii account (connected applications), without signing in again.
+- Phone numbers are masked unless searched in full. Do not read full numbers aloud, and use the list only for the buyer's own request.
 
 ## Reading the account (read only; none of these change anything)
 
@@ -40,6 +54,7 @@ Look at the tools you were given, not at what you expect:
 | `account_schedules` | scheduled purchases: product, masked destination, recurrence, status, next run |
 | `account_schedule_runs` | what happened on each run of one schedule (`schedule_id` from `account_schedules`) |
 | `account_notifications` | notifications, `unread_only` to filter |
+| `account_customers` | the account's customers: list, search or count (see *Customers* above) |
 | `purchase_history` | the account's orders |
 
 - State amounts exactly as returned. Destinations are masked by the server; do not try to reconstruct them.
