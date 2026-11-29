@@ -106,7 +106,7 @@ The Marketplace is sold by other vendors. `search_marketplace` returns `listings
 The result's `policy` block says what holds for this identity; tell the buyer the parts that matter rather than complying silently:
 
 - The quote is valid for about 5 minutes (`valid_for_minutes`, `expires_at`). Renewals: at most 3 within 30 minutes (`renewals_remaining`), each needs a fresh confirmation.
-- Limits: `max_order_amount` and `max_orders_per_hour` (for an agent without an account currently Rp25,000 per order and 3 per hour; always read the exact values from `policy`).
+- Read the effective limits from `policy`: `max_order_amount`, `max_orders_per_hour`, and `max_daily_amount` when a daily spending cap is configured for the connected account.
 - A refusal because of a limit is FINAL: do not split the order, retry, or look for a way around it. Tell the buyer, and point them to the product page if useful.
 
 ## Payment method
@@ -127,5 +127,6 @@ The result's `policy` block says what holds for this identity; tell the buyer th
 - Do not claim delivery before the order says so; `payment_status:paid` is not fulfilment.
 - Problem with an order, or the buyer asks for a person: open a ticket from this connection with `contact_support` (name required; contact and order number optional). Hand over the `reference` AND the `access_code` exactly as returned (the code is shown once), do not repeat the same ticket (tickets are limited per caller), and read staff replies with `ticket_status` (reference plus access code). You cannot refund, cancel or change an order, so promise none of those.
 - Help articles and order lookup by tracking link (after-sales, separate endpoint, no transaction authority): `https://babelii.diofis.net/mcp/support/`.
+- If an authorized `purchase_status` or `order_status` result includes `refund.action_url`, give that link to the buyer so they can enter the refund destination or check the request. A support ticket alone does not submit the refund request. Keep bank and e-wallet details out of chat.
 - Privacy policy: `https://babelii.diofis.net/en/privacy-policy`; terms: `https://babelii.diofis.net/en/terms-of-service`.
 - Do not use the web form `/guest/orders` (Turnstile-protected, a human path).

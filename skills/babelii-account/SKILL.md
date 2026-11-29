@@ -30,7 +30,7 @@ The service decides how an order is paid (balance first), and `prepare_purchase`
   Offer only what `payment.options` lists; never pick one for the customer.
 - A link, cash or coin order is NOT paid yet: it waits for payment. Hand over `payment_url` when there is one, say the order is waiting for payment, and do not call it done or fulfilled until `purchase_status` says so.
 - A balance order is paid the moment it is created; fulfilment can still take a while or fail, so report what `purchase_status` returns.
-- The customer set per-order, per-day and per-hour limits when they signed in. A refusal for a limit is final: relay it, do not split an order to get around it.
+- Read the active limits from `prepare_purchase.policy`: `max_order_amount`, `max_orders_per_hour`, and `max_daily_amount` when set. A refusal for a limit is final: relay it, do not split an order to get around it.
 
 ## Customers (owners of destination numbers)
 
