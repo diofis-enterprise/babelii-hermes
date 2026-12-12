@@ -1,5 +1,7 @@
 # Babelii Commerce
 
+**English** · [Bahasa Indonesia](README.id.md)
+
 Connect your Hermes Agent to **Babelii** (Diofis Enterprise, PT / Data Infra Ekselen), an Indonesian **Commerce Platform**: pulsa (phone credit), data vouchers, data packages, PLN tokens, bill payments, e-wallet top-ups (DANA, GoPay, OVO, ShopeePay) and game vouchers, plus physical goods, food, hotspot vouchers and services from other vendors. All of it is in this package.
 
 The package is a **portable Agent Plugins v1 bundle**: one remote MCP connector plus two skills (the buying workflow, and one for signed-in accounts). There is no local agent code and no bundled binary.
