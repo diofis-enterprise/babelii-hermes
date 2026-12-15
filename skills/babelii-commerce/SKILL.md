@@ -52,6 +52,7 @@ Tools marked **account only** exist only on the signed-in endpoint and are not r
 | `ask_abel` | ask Abel, the separate product adviser, if this tool is available to you |
 | `search_knowledge` | **account only** (login required): official explanation of how Babelii works; not a source of prices. Without login, use the guide at https://babelii.diofis.net/en/ai or the customer service address below |
 | `contact_support` | opens a ticket for Babelii staff when a problem is not settled by the other tools or the buyer asks for a person; give the order number if there is one and hand over the reference exactly as returned (without an account the access code goes with it, shown once) |
+| `reply_ticket` | add information to the same ticket; accounts use their own reference, guests also need the access code. A reply reopens a closed ticket |
 | `ticket_status` | status and staff replies of a ticket opened with contact_support; an account needs only the reference, without an account the access code is needed too |
 <!-- tools-table:end -->
 
@@ -126,6 +127,7 @@ The result's `policy` block says what holds for this identity; tell the buyer th
 - Server errors are written for buyers: relay them as they are.
 - Do not claim delivery before the order says so; `payment_status:paid` is not fulfilment.
 - Problem with an order, or the buyer asks for a person: open a ticket from this connection with `contact_support` (name required; contact and order number optional). Hand over the `reference` AND the `access_code` exactly as returned (the code is shown once), do not repeat the same ticket (tickets are limited per caller), and read staff replies with `ticket_status` (reference plus access code). You cannot refund, cancel or change an order, so promise none of those.
+- To add information to an existing ticket, use `reply_ticket` only if exposed and the buyer has confirmed the exact message: pass `reference` and `message`, plus `access_code` for a guest; a signed-in account uses its own ticket reference. This may reopen a closed ticket. If the write outcome is unclear, read `ticket_status` on the same ticket before any further action; do not blindly repeat the reply.
 - Help articles and order lookup by tracking link (after-sales, separate endpoint, no transaction authority): `https://babelii.diofis.net/mcp/support/`.
 - If an authorized `purchase_status` or `order_status` result includes `refund.action_url`, give that link to the buyer so they can enter the refund destination or check the request. A support ticket alone does not submit the refund request. Keep bank and e-wallet details out of chat.
 - Privacy policy: `https://babelii.diofis.net/en/privacy-policy`; terms: `https://babelii.diofis.net/en/terms-of-service`.
