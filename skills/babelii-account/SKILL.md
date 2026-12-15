@@ -32,12 +32,12 @@ Use only listed tools and only for the owner's request. A customer is the destin
 | account_balance_history | Own ledger, newest first; limit up to 50, next_before_id as before_id. |
 | account_topups | Own top-up requests/status; limit up to 50, next_before_id as before_id. |
 | purchase_history | Own order history, limit up to 20, next_before_id as before_id. |
-| account_customers | Search name, last 4 phone digits or one full number; total counts matches, up to 10 returned. Never reconstruct or reveal full numbers. |
+| account_customers | Search name, last 4 phone digits or one full number; total counts matches, up to 10 returned. Phones are masked unless searched in full; never reconstruct masked numbers or read full numbers aloud. |
 | account_schedules | Own schedules and masked destinations, limit up to 50, next_before_id as before_id. |
 | account_schedule_runs | Runs for the returned own schedule_id. |
 | account_notifications | Own notifications; unread_only if requested. |
 
-Do not fetch all pages or every account tool by default. Stop when the question is answered or the returned continuation is null. For an order specifically for a saved customer, find the record through account_customers (if listed); if ambiguous ask which. Use the returned customer_id in prepare_purchase only when its schema supports it and order preparation is allowed. Show selected_customer in the consent summary; destination remains buyer-supplied. Otherwise omit customer_id. A read-only credential cannot prepare or execute; an order-only credential must not attempt account reads.
+Do not fetch all pages or every account tool by default. Stop when the question is answered or the returned continuation is null. For an order specifically for a saved customer, find the record through account_customers (if listed); if ambiguous ask which. Pass the returned customer row's `id` as `customer_id` to prepare_purchase only when its schema supports it and order preparation is allowed. Show the top-level `selected_customer` when returned in the consent summary; destination remains buyer-supplied. Otherwise omit customer_id. A read-only credential cannot prepare or execute; an order-only credential must not attempt account reads.
 
 ## Top-up — explicit write
 
@@ -53,7 +53,7 @@ Only if the owner explicitly requests/accepts a watch, the client actually suppo
 
 Babelii owns recurring purchases; this MCP only exposes listed schedule reads. Direct an interested owner to https://babelii.diofis.net/scheduled-purchases/create for product, destination, recurrence, optional max_price and end. Do not create an imitation scheduler or change trust to run unattended orders.
 
-Explain only as applicable: the server reevaluates price each run; price above the cap is skipped, insufficient balance may pause a run, unavailable product/repeated failure may suspend the schedule. Report actual status, next run and returned run history rather than promise execution. Offer a top-up only if requested or relevant and authorized, with separate amount confirmation. No automated funding or checkout.
+Explain only as applicable: the server reevaluates price each run; price above the cap is skipped, insufficient balance puts the run in `waiting` with reason `insufficient_balance` and notifies the owner once when it starts waiting (not a failed or paused run), unavailable product/repeated failure may suspend the schedule. Report actual status, next run and returned run history rather than promise execution. Offer a top-up only if requested or relevant and authorized, with separate amount confirmation. No automated funding or checkout.
 
 ## Account support
 
