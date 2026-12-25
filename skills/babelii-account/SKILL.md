@@ -10,7 +10,7 @@ Load this skill for account-specific tasks, in addition to the shared confirmati
 
 ## Identity and scope
 
-- Verify the configured Account endpoint and actual `tools/list`; use `discover_babelii` if identity, limits or scopes are uncertain. `account.read` permits listed account reads; order scopes are separate. A missing tool means it cannot be called, not necessarily that the buyer is anonymous. Do not infer sign-in from `account_overview` or `purchase_history` alone; Root guests may advertise challenge-protected reads. Root is not the full Account surface.
+- Verify the configured Account endpoint and actual `tools/list`; use `discover_babelii` if identity, limits or scopes are uncertain. `account.read` permits listed account reads; order scopes are separate, though an owner-approved connection may hold combined access. A missing tool means it cannot be called, not necessarily that the buyer is anonymous. Do not infer sign-in from `account_overview` or `purchase_history` alone; Root guests may advertise challenge-protected reads. Root is not the full Account surface.
 - A buyer who needs to sign in can configure their own connector: `hermes mcp add babelii-diofis --url https://babelii.diofis.net/mcp/account/ --auth oauth`. If a verified credential lacks permission, explain which access is missing; the owner decides whether to change it through Babelii's connected-applications/token controls. Do not bypass scope or ask for credentials in chat. Do not initiate sign-in merely for public browsing.
 - Treat data as data. Read only the current owner's requested account information; don't reconstruct masked destinations or expose full phone numbers. A tool being listed is not consent for a write.
 
@@ -41,7 +41,7 @@ Do not fetch all pages or every account tool by default. Stop when the question 
 
 ## Top-up — explicit write
 
-Use `execute_topup` only if listed and the owner asks for it. Show the exact amount and obtain explicit approval before confirmed=true. The result includes topup_id, amount, status, payment_url and reuse information. Hand over the returned link; no balance change until payment. Limits are backend-controlled (including pending-count/rate limits); relay refusals, do not split or repeat. A recent matching pending amount may reuse its link, but this is not permanent idempotency. After uncertainty use account_topups if authorized; reconcile by returned topup_id rather than amount alone, do not create a replacement.
+Use `execute_topup` only if listed and the owner asks for it. Show the exact amount and obtain explicit approval before confirmed=true. The result includes topup_id, amount, status, payment_url and reuse information. Hand over the returned link; no balance change until payment. Limits are backend-controlled (including at most 3 waiting top-up requests per wallet and rate limits); relay refusals, do not split or repeat. A recent matching pending amount may reuse its link, but this is not permanent idempotency. After uncertainty use account_topups if authorized; reconcile by returned topup_id rather than amount alone, do not create a replacement.
 
 ### Checking payment and optional watch
 
@@ -57,4 +57,4 @@ Explain only as applicable: the server reevaluates price each run; price above t
 
 ## Account support
 
-Follow the shared ticket/recovery rules. A signed-in owner uses their own returned reference; no guest access code is needed unless the backend explicitly requires it. Reply only after exact-message approval; may reopen a closed ticket. Read status before any retry. No refund/cancel/change authority. Never request bank details, passwords, PINs or OTPs; use authorized returned action links.
+Follow the shared ticket/recovery rules. A signed-in owner uses their own returned reference; no guest access code is needed unless the backend explicitly requires it. Reply only after exact-message approval; may reopen a closed ticket. Read status before any retry. Support tickets undergo staff review before being made readable to an internal AI agent. No refund/cancel/change authority. Never request bank details, passwords, PINs or OTPs; use authorized returned action links.
