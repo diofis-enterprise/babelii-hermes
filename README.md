@@ -1,6 +1,6 @@
 # Babelii Commerce
 
-Connect your Hermes Agent to **Babelii** (Diofis Enterprise, PT / Data Infra Ekselen), an Indonesian **Commerce Platform**: pulsa (phone credit), data vouchers, data packages, PLN tokens, bill payments, e-wallet top-ups (DANA, GoPay, OVO, ShopeePay) and game vouchers, plus physical goods, food, hotspot vouchers and services from other vendors. All of it is in this package.
+Connect your Hermes Agent to **Babelii** (Diofis Enterprise, PT Data Infra Ekselen), an Indonesian **Commerce Platform**: pulsa (phone credit), data vouchers, data packages, PLN tokens, bill payments, e-wallet top-ups (DANA, GoPay, OVO, ShopeePay) and game vouchers, plus physical goods, food, hotspot vouchers and services from other vendors. All of it is in this package.
 
 The package is a **portable Agent Plugins v1 bundle**: one remote MCP connector plus two skills (the buying workflow, and one for signed-in accounts). There is no local agent code and no bundled binary.
 
@@ -14,6 +14,8 @@ Portable packages install **disabled**; `--enable` turns it on (or run `hermes p
 Plugin key: `babelii-diofis`. Listed in the Hermes Plugin Catalog (community tier): [Babelii Commerce on the Hermes Marketplace](https://hermes-agent.nousresearch.com/marketplace/babelii-diofis). On a Hermes version whose catalog includes it, install by name with `hermes plugins install babelii-diofis --enable`; if Hermes says the name is not in its catalog, update Hermes or use the repository form above.
 
 Guide on the Babelii site: [babelii.diofis.net/en/ai/hermes](https://babelii.diofis.net/en/ai/hermes).
+
+Version note: this plugin's package version (`0.4.4`) is independent of Babelii's MCP *contract/wire version* (`1.7.0` shared surface, `1.7.1` Commerce Server Card) and the Official MCP Registry package versions (`net.diofis/babelii`, `-account`, `-support`).
 
 ## How it works
 
@@ -43,7 +45,7 @@ mcp_servers:
 ```
 
 - **Pay from the balance, or another way.** The balance pays first and the summary shown before confirmation says how this order will be paid, so one confirmation is enough: when the balance does not cover the price it announces a payment link instead. If the buyer says they want to pay another way (a QRIS or payment link), the agent passes `pay_with=gateway`. A link order waits for payment and is not fulfilled until the link is paid.
-- **Account tools** (read only): `account_overview`, `account_balance_history`, `account_topups`, `account_schedules`, `account_schedule_runs` and `account_notifications`. They are listed only when the sign-in granted account access (`account:read`, shown on the consent page, or the *Account data* choice on a personal token); connections made before that scope existed need to sign in again to get them. `purchase_history` and `search_knowledge` are also available on the account endpoint.
+- **Account tools** (read only): `account_overview`, `account_balance_history`, `account_topups`, `account_schedules`, `account_schedule_runs` and `account_notifications`. They are listed only when the sign-in granted account access (token ability `account:read` / scope `account.read`, shown on the consent page, or the *Account data* choice on a personal token); connections made before that scope existed need to sign in again to get them. `purchase_history` and `search_knowledge` are also available on the account endpoint.
 ### On a server without a browser (VPS, home lab)
 
 Two ways, pick one:
@@ -89,7 +91,7 @@ The tools you see follow what the token may do: a token without *Account data* d
 
 ## Trust
 
-`plugin.json` declares the server **`trust: untrusted`**. In Hermes this means every write-capable tool call (any tool without a `readOnlyHint: true` annotation: `prepare_purchase`, `inquire_purchase`, `execute_purchase`, `renew_purchase`) asks for your approval before it runs, and such calls are refused in unattended runs (cron). A server entry with the same name in your own `config.yaml` replaces this declaration, so you can choose a different trust level deliberately.
+`plugin.json` declares the server **`trust: untrusted`**. In Hermes this means every write-capable tool call (any tool without a `readOnlyHint: true` annotation, such as `prepare_purchase`, `inquire_purchase`, `create_guest_payment_link`, `execute_purchase`, `renew_purchase`, `execute_topup`, `contact_support`, and `reply_ticket`) asks for your approval before it runs, and such calls are refused in unattended runs (cron). A server entry with the same name in your own `config.yaml` replaces this declaration, so you can choose a different trust level deliberately.
 
 ## Disclosure (what a user should know)
 
@@ -98,8 +100,8 @@ The tools you see follow what the token may do: a token without *Account data* d
 - **Local effects:** the plugin runs no shell commands, starts no background processes, reads no files outside its own folder, stores no credentials, and sends no telemetry. (With the optional account sign-in, the OAuth token is stored by Hermes, not by this package.)
 - **Remote toolset:** the MCP tools are served by the remote server at runtime and are therefore **not** covered by the pinned commit of this package. The package pins only the configuration and the skill.
 - **Data:** see the [privacy policy](https://babelii.diofis.net/en/privacy-policy) and [terms](https://babelii.diofis.net/en/terms-of-service).
-- **Support:** the agent can open and follow a support ticket from this same connection (`contact_support`, `ticket_status`; no second connector). Help articles and order lookup by tracking link are on Babelii's separate support MCP (`https://babelii.diofis.net/mcp/support/`); people can also use the [contact page](https://babelii.diofis.net/contact).
+- **Support:** the agent can open, check, and reply to a support ticket from this same connection (`contact_support`, `ticket_status`, `reply_ticket`; no second connector). Help articles and order lookup by tracking link are on Babelii's separate support MCP (`https://babelii.diofis.net/mcp/support/`); people can also reach Babelii via WhatsApp, Telegram, Google Chat™, or the [contact page](https://babelii.diofis.net/contact).
 
 ## Legal
 
-Plugin author and maintainer: **Data Infra Ekselen**, brand **Diofis Enterprise**, product unit **Babelii**. MIT licensed (see `LICENSE`).
+Plugin author and maintainer: **PT Data Infra Ekselen**, brand **Diofis Enterprise**, product unit **Babelii**. MIT licensed (see `LICENSE`).
