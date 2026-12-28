@@ -48,7 +48,7 @@ The prepared payment.default is authoritative. If payment.default.summary exists
 - With reply_ticket listed and the buyer's explicit approval of the exact message, send reference and message, plus guest access_code if required; this may reopen a closed ticket. Account tickets use the authorized reference.
 - To page staff replies, call `ticket_status` with the same reference/access and limit (1–20), passing its returned `next_before_cursor` as `before_cursor`. Stop when `has_older=false`; never fabricate a cursor. Pagination is not a reply_ticket argument.
 - If authorized status includes refund.action_url, send it for the buyer to complete/check a refund. A ticket alone does not submit a refund. Keep bank/e-wallet details out of chat.
-- Never ask for passwords, PINs or OTPs. Sign-in is on the buyer's browser. Do not use Turnstile-protected /guest/orders as an agent fallback. Terms: https://babelii.diofis.net/en/terms-of-service; privacy: https://babelii.diofis.net/en/privacy-policy.
+- Never ask for passwords, PINs or OTPs. Tickets requiring staff handling are reviewed by staff before being exposed to agents; direct vulnerability reports to the private security channel. For PLN token lookups, verify exact nominal/product matches rather than guessing game codes, and hand off refund claims through authorized links. Sign-in is on the buyer's browser. Do not use Turnstile-protected /guest/orders as an agent fallback. Terms: https://babelii.diofis.net/en/terms-of-service; privacy: https://babelii.diofis.net/en/privacy-policy; security: https://babelii.diofis.net/en/security.
 
 ## Transport fallback
 
