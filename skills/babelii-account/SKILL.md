@@ -57,4 +57,4 @@ Explain only as applicable: the server reevaluates price each run; price above t
 
 ## Account support
 
-Follow the shared ticket/recovery rules. A signed-in owner uses their own returned reference; no guest access code is needed unless the backend explicitly requires it. Reply only after exact-message approval; may reopen a closed ticket. Read status before any retry. No refund/cancel/change authority. Never request bank details, passwords, PINs or OTPs; use authorized returned action links.
+Follow the shared ticket/recovery rules. Optional ticket-management access (`can_ticket` / TicketDesk) applies only when explicitly granted on the connection, and tickets requiring staff handling are reviewed by staff before being exposed to agents. A signed-in owner uses their own returned reference; no guest access code is needed unless the backend explicitly requires it. Reply only after exact-message approval; may reopen a closed ticket. Read status before any retry. No refund/cancel/change authority. Never request bank details, passwords, PINs or OTPs; use authorized returned action links.
